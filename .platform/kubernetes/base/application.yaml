@@ -1,0 +1,26 @@
+apiVersion: meta.p6m.dev/v1alpha1
+kind: PlatformApplication
+metadata:
+  name: billing-service
+  namespace: billing-service
+  labels:
+    p6m.dev/app: billing-service
+spec:
+  config:
+    SERVER_PORT: "8080"
+    MANAGEMENT_PORT: "8081"
+    LOGGING_STRUCTURED: "true"
+    # Platform-injected at deploy time:
+    # OTEL_SERVICE_NAME: "billing-service"
+    # OTEL_EXPORTER_OTLP_ENDPOINT: "<cluster-collector>"
+  deployment:
+    image: ybormax.jfrog.io/ybor-max-testbed/billing-service:latest
+    readOnlyRootFilesystem: false
+    ports:
+      - protocol: http
+        port: 8080
+      - protocol: http
+        port: 8081
+    readinessProbe:
+      port: 8081
+      path: /health/readiness
